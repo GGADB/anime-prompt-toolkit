@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本机使用记录（运行时生成，含个人输入）
+Anima翻译机/history.json
+history.json
+
+# 模型权重
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

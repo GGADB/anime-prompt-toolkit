@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anima 自然语言提示词翻译机（免API · 零显存 · 双引擎）</title>
+<style>
+  :root {
+    --bg: #0a0d16;
+    --bg-elev: #111625;
+    --card: #161d30;
+    --card-hover: #1d2640;
+    --border: #263250;
+    --text: #edf1fb;
+    --text-muted: #9aa7c7;
+    --text-dim: #6e7da3;
+    --accent: #8b5cf6;
+    --accent-2: #ec4899;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --radius: 12px;
+    --mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    --sans: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0d1220; }
+  ::-webkit-scrollbar-thumb { background: #2d3a5d; border-radius: 99px; }
+
+  header {
+    background: rgba(12, 16, 28, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-inner {
+    max-width: 1620px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+    display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #fff;
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 16.5px; }
+  .brand .sub { font-size: 12px; color: var(--text-muted); }
+  .status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 12px; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--bg-elev); color: var(--cyan);
+  }
+  .pill.green { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+
+  .main {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 18px 22px 32px;
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .panel-title {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Examples */
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ex-chip {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .14s;
+  }
+  .ex-chip:hover { border-color: var(--accent); color: #fff; background: #232d4c; }
+
+  textarea {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #090c14;
+    color: var(--text);
+    padding: 11px 13px;
+    font-size: 14px;
+    line-height: 1.55;
+    outline: none;
+    resize: vertical;
+    font-family: var(--sans);
+  }
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  }
+  textarea.mono {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #dbeafe;
+  }
+  textarea.neg-box {
+    border-color: rgba(251, 113, 133, 0.38);
+    color: #fecdd3;
+  }
+  textarea.neg-box:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.18);
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .ctrl-group label {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  select {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  select:focus { border-color: var(--cyan); }
+
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .chk-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .14s;
+    font-family: var(--sans);
+  }
+  .btn:hover { background: var(--card-hover); border-color: #3f507f; }
+  .btn.primary {
+    background: linear-gradient(135deg, #2563eb, #7c3aed, #db2777);
+    border-color: transparent;
+    color: #fff;
+    padding: 9px 22px;
+    font-size: 14px;
+    box-shadow: 0 4px 18px rgba(124, 58, 237, 0.38);
+  }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.primary:disabled { opacity: 0.6; cursor: wait; }
+  .btn.pos-copy { background: rgba(139, 92, 246, 0.24); border-color: var(--accent); color: #e9d5ff; }
+  .btn.neg-copy { background: rgba(251, 113, 133, 0.2); border-color: rgba(251, 113, 133, 0.55); color: #fecdd3; }
+  .btn.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+
+  .warn-box {
+    display: none;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .warn-box.show { display: block; }
+
+  .out-section { margin-top: 12px; }
+  .out-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .out-label { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .meta-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--emerald);
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  /* Breakdown Card */
+  .breakdown {
+    margin-top: 14px;
+    background: #0d1220;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .bd-title { font-size: 12.5px; font-weight: 700; color: var(--cyan); margin: 0 0 8px 0; }
+  .tag-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .t-pill {
+    font-size: 11.5px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .t-pill .zh { color: #f8fafc; font-weight: 600; }
+  .t-pill .en { color: #a5b4fc; font-family: var(--mono); font-size: 11px; }
+  .t-pill.char { border-color: rgba(236, 72, 153, 0.45); }
+  .t-pill.artist { border-color: rgba(251, 191, 36, 0.45); }
+  .prose-preview {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    word-break: break-word;
+  }
+
+  /* Right Column: History */
+  .history-panel {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    display: flex;
+    flex-direction: column;
+  }
+  .hist-tools {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .hist-tools input {
+    flex: 1;
+    min-width: 120px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #090c14;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+  }
+  .hist-tools input:focus { border-color: var(--cyan); }
+  .hist-list {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+  .hist-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    transition: border-color .14s;
+  }
+  .hist-item:hover { border-color: #3f5080; }
+  .hist-item.starred { border-color: rgba(251, 191, 36, 0.55); }
+  .hist-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .hist-zh {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin-bottom: 5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hist-en {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #93c5fd;
+    background: #0a0e18;
+    padding: 5px 7px;
+    border-radius: 6px;
+    margin-bottom: 7px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .hist-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  #toast {
+    position: fixed; top: 18px; right: 24px; z-index: 120;
+    background: #10b981; color: #052e16; font-weight: 700; font-size: 13px;
+    padding: 9px 16px; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0; transform: translateY(-10px); pointer-events: none; transition: all .2s;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1020px) {
+    .main { grid-template-columns: 1fr; }
+    .history-panel { position: static; max-height: 520px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">译</div>
+      <div>
+        <h1>Anima 自然语言提示词翻译机</h1>
+        <div class="sub">专为 ComfyUI Anima Aesthetic v1.1 定制 · 二次元专词护航 + 免费联网润色 + 纯离线双引擎</div>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill green">✓ 免 API Key · 零显存占用</span>
+      <span class="pill" id="dictStatPill">加载词库中...</span>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT: TRANSLATOR -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>✍️ 输入中文自然语言画面描述</span>
+      <button class="btn sm" onclick="clearInput()">清空输入</button>
+    </div>
+
+    <div class="examples">
+      <button class="ex-chip" onclick="useExample(0)">🌸 芙莉莲和菲伦樱花神社</button>
+      <button class="ex-chip" onclick="useExample(1)">🌃 简杜赛博雨夜破洞黑丝</button>
+      <button class="ex-chip" onclick="useExample(2)">🎆 史莱姆夏日祭带路人</button>
+      <button class="ex-chip" onclick="useExample(3)">🐙 金发章鱼触手头发少女</button>
+      <button class="ex-chip" onclick="useExample(4)">⚔️ 奥森不动卿欧式城堡</button>
+      <button class="ex-chip" onclick="useExample(5)">🎀 柚子社绫地宁宁樱花校园</button>
+    </div>
+
+    <textarea id="zhInput" rows="4" placeholder="像平时说话一样描述你想画的画面即可！例如：
+芙莉莲和菲伦穿浴衣站在夕阳樱花神社的台阶上，微风吹起长发，笑着回头看镜头，官方原画风，A~B杯，不要路人
+（支持直接识别 223 部日漫二游角色名、画师 @ask、黑丝/赛璐璐/章鱼触手头发/A杯/破甲等二次元专词，按 Ctrl+Enter 立即翻译）"></textarea>
+
+    <div class="controls-grid">
+      <div class="ctrl-group">
+        <label>🎨 输出风格与分级模式</label>
+        <select id="modeSelect">
+          <option value="official_sfw">🎨 官方原画风 (SFW · 推荐)</option>
+          <option value="anime_sfw">✨ 精致二次元 (SFW)</option>
+          <option value="nsfw_adult">🔥 成人破甲 (NSFW · 限成年)</option>
+          <option value="nsfw_yuri">💞 百合双女 (NSFW · 限成年)</option>
+          <option value="raw_only">📝 纯翻译（不自动加起手词）</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <label>⚙️ 翻译双引擎选择</label>
+        <select id="engineSelect">
+          <option value="auto">🌐 智能双引擎（词库 + Google优先/MyMemory备选）</option>
+          <option value="google">🌐 仅 Google 免费联网 + 二次元词库</option>
+          <option value="mymemory">🌐 仅 MyMemory 免费联网 + 二次元词库</option>
+          <option value="offline">⚡ 纯离线极速词典引擎（断网可用）</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <label>👗 胸围防膨胀控制</label>
+        <select id="bustSelect">
+          <option value="auto">默认（按输入描述自动判断）</option>
+          <option value="anti_huge">🚫 自动压巨乳（加负面压制）</option>
+          <option value="ab_cup">✨ 锁定 A~B 杯 + 压巨乳</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <label>👥 背景路人控制</label>
+        <select id="crowdSelect">
+          <option value="auto">按句子描述自动识别</option>
+          <option value="no_crowd">只要主角（不要多余路人）</option>
+          <option value="allow_crowd">允许背景出现热闹路人</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <label class="chk-wrap">
+        <input type="checkbox" id="includeProseChk" checked>
+        保留自然语言英文句子（发挥 Anima Qwen3 混合词+句优势）
+      </label>
+      <button id="translateBtn" class="btn primary" onclick="doTranslate()">🚀 立即翻译 (Ctrl+Enter)</button>
+    </div>
+
+    <div id="warnBox" class="warn-box"></div>
+
+    <!-- Positive Output -->
+    <div class="out-section">
+      <div class="out-head">
+        <div class="out-label">
+          <span style="color:#a78bfa;">✅ 正面提示词 Positive</span>
+          <span id="engineBadge" class="meta-badge" style="display:none;"></span>
+        </div>
+        <button class="btn pos-copy sm" onclick="copyBox('posOut', '已复制正面提示词 Positive！')">📋 复制正面</button>
+      </div>
+      <textarea id="posOut" class="mono" rows="5" placeholder="翻译结果会显示在这里，可直接手动微调后一键复制到 ComfyUI 正面框..."></textarea>
+    </div>
+
+    <!-- Negative Output -->
+    <div class="out-section">
+      <div class="out-head">
+        <div class="out-label">
+          <span style="color:#fb7185;">🛡️ 自动配套负面提示词 Negative</span>
+        </div>
+        <button class="btn neg-copy sm" onclick="copyBox('negOut', '已复制配套负面提示词 Negative！')">📋 复制负面</button>
+      </div>
+      <textarea id="negOut" class="mono neg-box" rows="3" placeholder="会根据模式、人数、胸围与路人开关自动匹配防翻车负面词..."></textarea>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="breakdown" id="breakdownBox" style="display:none;">
+      <div class="bd-title">🔍 本次翻译拆解（二次元专词护航 + 自然语言英文句）</div>
+      <div class="tag-pills" id="matchedPills"></div>
+      <div id="proseBlock" style="display:none;">
+        <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:4px;">🌐 联网自然语言句子翻译结果：</div>
+        <div class="prose-preview" id="prosePreview"></div>
+      </div>
+      <div id="offlineNote" style="display:none;font-size:11.5px;color:var(--amber);margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: HISTORY -->
+  <div class="panel history-panel">
+    <div class="panel-title">
+      <span>📜 翻译历史记录</span>
+      <div style="display:flex;gap:5px;">
+        <button class="btn sm" id="starFilterBtn" onclick="toggleStarFilter()">⭐ 仅收藏</button>
+        <button class="btn sm" onclick="clearHistory()">🗑️ 清空未收藏</button>
+      </div>
+    </div>
+
+    <div class="hist-tools">
+      <input id="histSearch" type="text" placeholder="🔎 搜索历史记录（中/英文）..." oninput="renderHistory()">
+    </div>
+
+    <div class="hist-list" id="histList">
+      <div style="color:var(--text-dim);font-size:12.5px;text-align:center;padding:30px 10px;">暂无翻译记录，输入一句话试试吧！</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">已复制</div>
+
+<script>
+const EXAMPLES = [
+  "芙莉莲和菲伦穿着传统浴衣并排站在夕阳下的樱花神社台阶上，微风吹起她们的长发，温柔微笑看着镜头，官方原画风，不要路人",
+  "简杜穿着破洞黑丝和紧身皮衣站在赛博朋克雨夜霓虹街头，回眸坏笑看镜头，A~B杯，电影级逆光，@ask",
+  "利姆露和米莉姆穿着彩色浴衣在夏日祭典看烟花，手里拿着苹果糖开心地笑，背景有热闹人群和发光灯笼，官方原画风",
+  "金发章鱼触手头发少女，内侧有白色吸盘，金色章鱼横瞳，戴着粉色贝壳发饰，穿蓝白荷叶边欧式洋装轻提裙摆，A杯，官方原画风，简洁背景",
+  "来自深渊的奥森不动卿站在月光照耀的哥特城堡大厅中，高冷俯视镜头，戏剧阴影，厚涂质感",
+  "柚子社画风，绫地宁宁站在夕阳樱花校园走廊窗边，微风吹起银白长发，温柔微笑回头看镜头，不要路人"
+];
+
+const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:8765" : "";
+
+let historyItems = [];
+let starOnly = false;
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+async function copyText(text, label) {
+  if (!text) return showToast("内容为空");
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast(label || "已复制到剪贴板！");
+  } catch (e) {
+    showToast("复制失败，请手动选中复制");
+  }
+}
+
+function copyBox(id, label) {
+  copyText(document.getElementById(id).value.trim(), label);
+}
+
+function useExample(idx) {
+  document.getElementById("zhInput").value = EXAMPLES[idx] || "";
+  document.getElementById("zhInput").focus();
+}
+
+function clearInput() {
+  document.getElementById("zhInput").value = "";
+  document.getElementById("zhInput").focus();
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch(API_BASE + "/api/stats");
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById("dictStatPill").textContent = `📚 内置 ${d.dict_count} 条二次元专词`;
+    }
+  } catch (e) {
+    const p = document.getElementById("dictStatPill");
+    p.textContent = "⚠️ 未连接后端：请双击「启动Anima自然语言翻译机.bat」";
+    p.style.color = "#fda4af";
+    p.style.borderColor = "rgba(251,113,133,0.5)";
+  }
+}
+
+async function loadHistory() {
+  try {
+    const r = await fetch(API_BASE + "/api/history");
+    const d = await r.json();
+    if (d.ok) {
+      historyItems = d.items || [];
+      renderHistory();
+    }
+  } catch (e) {}
+}
+
+function toggleStarFilter() {
+  starOnly = !starOnly;
+  const btn = document.getElementById("starFilterBtn");
+  btn.style.borderColor = starOnly ? "#fbbf24" : "";
+  btn.style.color = starOnly ? "#fde68a" : "";
+  renderHistory();
+}
+
+function renderHistory() {
+  const q = document.getElementById("histSearch").value.trim().toLowerCase();
+  const list = document.getElementById("histList");
+  const filtered = historyItems.filter(it => {
+    if (starOnly && !it.starred) return false;
+    if (!q) return true;
+    return (it.zh + " " + it.positive + " " + it.mode).toLowerCase().includes(q);
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="color:var(--text-dim);font-size:12.5px;text-align:center;padding:28px 10px;">没有匹配的历史记录</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(it => `
+    <div class="hist-item ${it.starred ? 'starred' : ''}">
+      <div class="hist-top">
+        <span>${escapeHtml(it.time)} · ${escapeHtml(it.engine_used || '')}</span>
+        <span>${it.elapsed_ms ? it.elapsed_ms + 'ms' : ''}</span>
+      </div>
+      <div class="hist-zh" title="${escapeHtml(it.zh)}">${escapeHtml(it.zh)}</div>
+      <div class="hist-en" title="${escapeHtml(it.positive)}">${escapeHtml(it.positive)}</div>
+      <div class="hist-actions">
+        <button class="btn sm" onclick="restoreHistory('${it.id}')">回填</button>
+        <button class="btn sm pos-copy" onclick="copyHist('${it.id}','positive')">复制正面</button>
+        <button class="btn sm neg-copy" onclick="copyHist('${it.id}','negative')">复制负面</button>
+        <button class="btn sm" onclick="starHistory('${it.id}')">${it.starred ? '⭐已收藏' : '☆收藏'}</button>
+        <button class="btn sm" onclick="deleteHistory('${it.id}')">✕</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function displayResult(res) {
+  document.getElementById("posOut").value = res.positive || "";
+  document.getElementById("negOut").value = res.negative || "";
+
+  const badge = document.getElementById("engineBadge");
+  badge.style.display = "inline-block";
+  badge.textContent = `${res.engine_used} · ${res.elapsed_ms}ms`;
+
+  const warnBox = document.getElementById("warnBox");
+  if (res.warnings && res.warnings.length) {
+    warnBox.innerHTML = res.warnings.map(w => `⚠️ ${escapeHtml(w)}`).join("<br>");
+    warnBox.classList.add("show");
+  } else {
+    warnBox.classList.remove("show");
+  }
+
+  const bd = document.getElementById("breakdownBox");
+  bd.style.display = "block";
+  const pills = document.getElementById("matchedPills");
+  if (res.matched_tags && res.matched_tags.length) {
+    pills.innerHTML = res.matched_tags.map(t => {
+      const cls = t.role === "character" ? "char" : (t.role === "artist" ? "artist" : "");
+      return `<span class="t-pill ${cls}"><span class="zh">${escapeHtml(t.zh)}</span> → <span class="en">${escapeHtml(t.en)}</span></span>`;
+    }).join("");
+  } else {
+    pills.innerHTML = `<span style="font-size:12px;color:var(--text-dim);">未命中特定角色/专词，已直接进行自然语言英文翻译</span>`;
+  }
+
+  const proseBlock = document.getElementById("proseBlock");
+  if (res.prose_en) {
+    proseBlock.style.display = "block";
+    document.getElementById("prosePreview").textContent = res.prose_en;
+  } else {
+    proseBlock.style.display = "none";
+  }
+
+  const offNote = document.getElementById("offlineNote");
+  if ((res.engine_used || "").includes("离线") && res.unmatched_chunks && res.unmatched_chunks.length) {
+    offNote.style.display = "block";
+    offNote.textContent = "💡 离线模式未翻译的自由描述片段（切换为联网引擎即可整句翻译）： " + res.unmatched_chunks.join(" / ");
+  } else {
+    offNote.style.display = "none";
+  }
+}
+
+async function doTranslate() {
+  const text = document.getElementById("zhInput").value.trim();
+  if (!text) return showToast("请先输入中文画面描述");
+
+  const btn = document.getElementById("translateBtn");
+  btn.disabled = true;
+  btn.textContent = "⏳ 正在翻译并组装 Anima 提示词...";
+
+  try {
+    const r = await fetch(API_BASE + "/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        mode: document.getElementById("modeSelect").value,
+        engine: document.getElementById("engineSelect").value,
+        bust_ctrl: document.getElementById("bustSelect").value,
+        crowd_ctrl: document.getElementById("crowdSelect").value,
+        include_prose: document.getElementById("includeProseChk").checked
+      })
+    });
+    const d = await r.json();
+    if (!d.ok) {
+      showToast(d.error || "翻译失败");
+      return;
+    }
+    displayResult(d.result);
+    await loadHistory();
+    showToast("翻译完成！");
+  } catch (e) {
+    showToast("连接本地服务失败！请先双击「启动Anima自然语言翻译机.bat」并保持窗口运行");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🚀 立即翻译 (Ctrl+Enter)";
+  }
+}
+
+function restoreHistory(id) {
+  const it = historyItems.find(x => x.id === id);
+  if (!it) return;
+  document.getElementById("zhInput").value = it.zh || "";
+  if (it.mode) document.getElementById("modeSelect").value = it.mode;
+  displayResult(it);
+  showToast("已回填历史记录");
+}
+
+function copyHist(id, field) {
+  const it = historyItems.find(x => x.id === id);
+  if (!it) return;
+  copyText(it[field] || "", field === "positive" ? "已复制历史正面词！" : "已复制历史负面词！");
+}
+
+async function starHistory(id) {
+  const r = await fetch(API_BASE + "/api/history/star", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  });
+  const d = await r.json();
+  if (d.ok) { historyItems = d.items; renderHistory(); }
+}
+
+async function deleteHistory(id) {
+  const r = await fetch(API_BASE + "/api/history/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  });
+  const d = await r.json();
+  if (d.ok) { historyItems = d.items; renderHistory(); }
+}
+
+async function clearHistory() {
+  const r = await fetch(API_BASE + "/api/history/clear", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ keep_starred: true })
+  });
+  const d = await r.json();
+  if (d.ok) { historyItems = d.items; renderHistory(); showToast("已清空未收藏记录"); }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadStats();
+  loadHistory();
+  document.getElementById("zhInput").addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "Enter") {
+      e.preventDefault();
+      doTranslate();
+    }
+  });
+});
+</script>
+</body>
+</html>
