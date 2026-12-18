@@ -1,0 +1,171 @@
+{
+  "addToWorks": {
+    "崩坏：星穹铁道": [
+      {"zh": "丹恒", "en": "dan heng (honkai: star rail), honkai: star rail", "aliases": ["丹恒·饮月"]},
+      {"zh": "景元", "en": "jing yuan, honkai: star rail"},
+      {"zh": "刃", "en": "blade (honkai: star rail), honkai: star rail"},
+      {"zh": "砂金", "en": "aventurine (honkai: star rail), honkai: star rail"},
+      {"zh": "星期日", "en": "sunday (honkai: star rail), honkai: star rail"},
+      {"zh": "白厄", "en": "phainon (honkai: star rail), honkai: star rail"},
+      {"zh": "昔涟", "en": "cyrene (honkai: star rail), honkai: star rail"},
+      {"zh": "椒丘", "en": "jiaoqiu (honkai: star rail), honkai: star rail"},
+      {"zh": "藿藿", "en": "huohuo (honkai: star rail), honkai: star rail"},
+      {"zh": "银枝", "en": "argenti (honkai: star rail), honkai: star rail"},
+      {"zh": "波提欧", "en": "boothill (honkai: star rail), honkai: star rail"},
+      {"zh": "云璃", "en": "yunli (honkai: star rail), honkai: star rail"},
+      {"zh": "万敌", "en": "mydei (honkai: star rail), honkai: star rail"},
+      {"zh": "缇宝", "en": "tribbie (honkai: star rail), honkai: star rail"},
+      {"zh": "风堇", "en": "hyacine (honkai: star rail), honkai: star rail"},
+      {"zh": "那刻夏", "en": "anaxa (honkai: star rail), honkai: star rail"}
+    ],
+    "原神": [
+      {"zh": "纳西妲", "en": "nahida (genshin impact), genshin impact", "aliases": ["小草神"]},
+      {"zh": "可莉", "en": "klee (genshin impact), genshin impact"},
+      {"zh": "派蒙", "en": "paimon (genshin impact), genshin impact"},
+      {"zh": "钟离", "en": "zhongli (genshin impact), genshin impact"},
+      {"zh": "魈", "en": "xiao (genshin impact), genshin impact"},
+      {"zh": "枫原万叶", "en": "kaedehara kazuha, genshin impact", "aliases": ["万叶"]},
+      {"zh": "珊瑚宫心海", "en": "sangonomiya kokomi, genshin impact", "aliases": ["心海"]},
+      {"zh": "神里绫人", "en": "kamisato ayato, genshin impact", "aliases": ["绫人"]},
+      {"zh": "达达利亚", "en": "tartaglia (genshin impact), genshin impact", "aliases": ["公子"]},
+      {"zh": "艾尔海森", "en": "alhaitham (genshin impact), genshin impact"},
+      {"zh": "提纳里", "en": "tighnari (genshin impact), genshin impact"},
+      {"zh": "赛诺", "en": "cyno (genshin impact), genshin impact"},
+      {"zh": "散兵", "en": "scaramouche (genshin impact), genshin impact", "aliases": ["流浪者"]},
+      {"zh": "玛拉妮", "en": "mualani (genshin impact), genshin impact"}
+    ],
+    "鬼灭之刃": [
+      {"zh": "灶门炭治郎", "en": "kamado tanjirou, kimetsu no yaiba", "aliases": ["炭治郎"]},
+      {"zh": "我妻善逸", "en": "agatsuma zenitsu, kimetsu no yaiba", "aliases": ["善逸"]},
+      {"zh": "嘴平伊之助", "en": "hashibira inosuke, kimetsu no yaiba", "aliases": ["伊之助"]},
+      {"zh": "富冈义勇", "en": "tomioka giyuu, kimetsu no yaiba", "aliases": ["义勇", "水柱"]},
+      {"zh": "炼狱杏寿郎", "en": "rengoku kyoujurou, kimetsu no yaiba", "aliases": ["杏寿郎", "炎柱"]},
+      {"zh": "时透无一郎", "en": "tokitou muichirou, kimetsu no yaiba", "aliases": ["无一郎", "霞柱"]},
+      {"zh": "不死川实弥", "en": "shinazugawa sanemi, kimetsu no yaiba", "aliases": ["实弥", "风柱"]},
+      {"zh": "宇髄天元", "en": "uzui tengen, kimetsu no yaiba", "aliases": ["宇髓天元", "天元", "音柱"]}
+    ],
+    "咒术回战": [
+      {"zh": "五条悟", "en": "gojo satoru, jujutsu kaisen", "aliases": ["五条"]},
+      {"zh": "虎杖悠仁", "en": "itadori yuji, jujutsu kaisen", "aliases": ["虎杖"]},
+      {"zh": "伏黑惠", "en": "fushiguro megumi, jujutsu kaisen", "aliases": ["伏黑"]},
+      {"zh": "两面宿傩", "en": "ryoumen sukuna (jujutsu kaisen), jujutsu kaisen", "aliases": ["宿傩"]},
+      {"zh": "七海建人", "en": "nanami kento, jujutsu kaisen", "aliases": ["七海"]},
+      {"zh": "夏油杰", "en": "geto suguru, jujutsu kaisen", "aliases": ["夏油"]}
+    ],
+    "进击的巨人": [
+      {"zh": "艾伦·耶格尔", "en": "eren yeager, shingeki no kyojin", "aliases": ["艾伦"]},
+      {"zh": "利威尔·阿克曼", "en": "levi (shingeki no kyojin), shingeki no kyojin", "aliases": ["利威尔", "兵长"]},
+      {"zh": "阿尔敏·阿诺德", "en": "armin arlert, shingeki no kyojin", "aliases": ["阿尔敏"]},
+      {"zh": "埃尔文·史密斯", "en": "erwin smith, shingeki no kyojin", "aliases": ["埃尔文"]}
+    ],
+    "Fate 系列 / FGO": [
+      {"zh": "伊莉雅", "en": "illyasviel von einzbern, fate/stay night", "aliases": ["伊莉雅斯菲尔", "伊莉雅丝菲尔"]},
+      {"zh": "卫宫士郎", "en": "emiya shirou, fate/stay night", "aliases": ["士郎"]},
+      {"zh": "吉尔伽美什", "en": "gilgamesh (fate), fate/grand order", "aliases": ["金闪闪"]},
+      {"zh": "美杜莎", "en": "medusa (fate), fate/stay night", "aliases": ["Rider"]}
+    ],
+    "火影忍者": [
+      {"zh": "漩涡鸣人", "en": "uzumaki naruto, naruto", "aliases": ["鸣人"]},
+      {"zh": "宇智波佐助", "en": "uchiha sasuke, naruto", "aliases": ["佐助"]},
+      {"zh": "旗木卡卡西", "en": "hatake kakashi, naruto", "aliases": ["卡卡西"]},
+      {"zh": "宇智波鼬", "en": "uchiha itachi, naruto", "aliases": ["鼬"]}
+    ],
+    "海贼王": [
+      {"zh": "蒙奇·D·路飞", "en": "monkey d. luffy, one piece", "aliases": ["路飞"]},
+      {"zh": "罗罗诺亚·索隆", "en": "roronoa zoro, one piece", "aliases": ["索隆"]},
+      {"zh": "山治", "en": "sanji (one piece), one piece"},
+      {"zh": "波特卡斯·D·艾斯", "en": "portgas d. ace, one piece", "aliases": ["艾斯"]},
+      {"zh": "特拉法尔加·罗", "en": "trafalgar law, one piece"}
+    ],
+    "死神 (Bleach)": [
+      {"zh": "黑崎一护", "en": "kurosaki ichigo, bleach", "aliases": ["一护"]},
+      {"zh": "朽木白哉", "en": "kuchiki byakuya, bleach", "aliases": ["白哉"]}
+    ],
+    "我的英雄学院": [
+      {"zh": "绿谷出久", "en": "midoriya izuku, boku no hero academia", "aliases": ["绿谷", "出久"]},
+      {"zh": "爆豪胜己", "en": "bakugou katsuki, boku no hero academia", "aliases": ["爆豪"]},
+      {"zh": "欧尔麦特", "en": "all might, boku no hero academia"}
+    ],
+    "龙珠": [
+      {"zh": "孙悟空", "en": "son goku, dragon ball", "aliases": ["悟空"]},
+      {"zh": "贝吉塔", "en": "vegeta, dragon ball"}
+    ],
+    "银魂": [
+      {"zh": "坂田银时", "en": "sakata gintoki, gintama", "aliases": ["银时"]}
+    ],
+    "全职猎人": [
+      {"zh": "小杰·富力士", "en": "gon freecss, hunter x hunter", "aliases": ["小杰"]},
+      {"zh": "奇犽·揍敌客", "en": "killua zoldyck, hunter x hunter", "aliases": ["奇犽"]},
+      {"zh": "酷拉皮卡", "en": "kurapika, hunter x hunter"}
+    ],
+    "一拳超人": [
+      {"zh": "埼玉", "en": "saitama (one-punch man), one-punch man"}
+    ],
+    "无职转生": [
+      {"zh": "鲁迪乌斯·格雷拉特", "en": "rudeus greyrat, mushoku tensei", "aliases": ["鲁迪乌斯", "鲁迪"]}
+    ],
+    "葬送的芙莉莲": [
+      {"zh": "辛美尔", "en": "himmel (sousou no frieren), sousou no frieren"}
+    ],
+    "间谍过家家": [
+      {"zh": "阿尼亚·福杰", "en": "anya (spy x family), spy x family", "aliases": ["阿尼亚"]},
+      {"zh": "尤里·布莱尔", "en": "yuri briar, spy x family", "aliases": ["尤里"]}
+    ],
+    "我推的孩子": [
+      {"zh": "星野爱久爱海", "en": "hoshino aquamarine, oshi no ko", "aliases": ["阿库亚", "星野爱久爱海"]}
+    ],
+    "药屋少女的呢喃": [
+      {"zh": "壬氏", "en": "jinshi (kusuriya no hitorigoto), kusuriya no hitorigoto"}
+    ],
+    "迷宫饭": [
+      {"zh": "莱欧斯·图登", "en": "laios touden, dungeon meshi", "aliases": ["莱欧斯"]}
+    ]
+  },
+  "newWorks": [
+    {
+      "l1": "l1_anime", "l2": "l2_anime_shonen",
+      "work": {
+        "id": "w_jojo", "zh": "JOJO的奇妙冒险", "en": "jojo no kimyou na bouken",
+        "aliases": "jojo 奇妙冒险 黄金之风 石之海 星尘斗士 承太郎 DIO", "nsfw": false,
+        "items": [
+          {"zh": "空条承太郎", "en": "kujo jotaro, jojo no kimyou na bouken", "aliases": ["承太郎"], "role": "character"},
+          {"zh": "迪奥·布兰度", "en": "dio brando, jojo no kimyou na bouken", "aliases": ["DIO"], "role": "character"},
+          {"zh": "乔鲁诺·乔巴拿", "en": "giorno giovanna, jojo no kimyou na bouken", "aliases": ["乔鲁诺"], "role": "character"},
+          {"zh": "空条徐伦", "en": "kujo jolyne, jojo no kimyou na bouken", "aliases": ["徐伦"], "role": "character"},
+          {"zh": "乔瑟夫·乔斯达", "en": "joseph joestar, jojo no kimyou na bouken", "aliases": ["乔瑟夫"], "role": "character"},
+          {"zh": "东方仗助", "en": "higashikata josuke, jojo no kimyou na bouken", "aliases": ["仗助"], "role": "character"}
+        ]
+      }
+    },
+    {
+      "l1": "l1_anime", "l2": "l2_anime_sports",
+      "newL2": {"id": "l2_anime_sports", "zh": "运动 / 竞技番", "nsfw": false},
+      "work": {
+        "id": "w_haikyuu", "zh": "排球少年!!", "en": "haikyuu!!",
+        "aliases": "排球 小排球 日向 影山 乌野", "nsfw": false,
+        "items": [
+          {"zh": "日向翔阳", "en": "hinata shouyou, haikyuu!!", "aliases": ["日向"], "role": "character"},
+          {"zh": "影山飞雄", "en": "kageyama tobio, haikyuu!!", "aliases": ["影山"], "role": "character"},
+          {"zh": "月岛萤", "en": "tsukishima kei, haikyuu!!", "aliases": ["月岛"], "role": "character"},
+          {"zh": "孤爪研磨", "en": "kozume kenma, haikyuu!!", "aliases": ["孤爪"], "role": "character"},
+          {"zh": "黑尾铁朗", "en": "kuroo tetsurou, haikyuu!!", "aliases": ["黑尾"], "role": "character"}
+        ]
+      }
+    },
+    {
+      "l1": "l1_anime", "l2": "l2_anime_sports",
+      "work": {
+        "id": "w_bluelock", "zh": "蓝色监狱", "en": "blue lock",
+        "aliases": "蓝锁 洁世一 蜂乐回 凪诚士郎 糸师凛 千切豹马 凯撒", "nsfw": false,
+        "items": [
+          {"zh": "洁世一", "en": "isagi yoichi, blue lock", "role": "character"},
+          {"zh": "蜂乐回", "en": "bachira meguru, blue lock", "aliases": ["蜂乐"], "role": "character"},
+          {"zh": "凪诚士郎", "en": "nagi seishirou, blue lock", "aliases": ["凪"], "role": "character"},
+          {"zh": "糸师凛", "en": "itoshi rin, blue lock", "role": "character"},
+          {"zh": "千切豹马", "en": "chigiri hyoma, blue lock", "aliases": ["千切"], "role": "character"},
+          {"zh": "米歇尔·凯撒", "en": "michael kaiser, blue lock", "aliases": ["凯撒"], "role": "character"}
+        ]
+      }
+    }
+  ]
+}

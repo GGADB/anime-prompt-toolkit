@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anima 提示词工具包</string>
+    <string name="title_translator">自然语言翻译机</string>
+    <string name="title_handbook">提示词目录</string>
+    <string name="title_files">工具包文件</string>
+    <string name="back">返回</string>
+</resources>

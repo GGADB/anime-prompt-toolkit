@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- ✻ six-armed warm orange sparkle, the Claude Code inspired mark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,31 L54,77 M34,42.5 L74,65.5 M74,42.5 L34,65.5"
+        android:strokeColor="#D97757"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+</vector>

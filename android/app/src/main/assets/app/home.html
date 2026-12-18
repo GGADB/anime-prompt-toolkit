@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Anima 提示词工具包</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="home">
+<main class="hub">
+  <header class="hub-head">
+    <div class="hub-star">✻</div>
+    <p class="hub-kicker">ANIMA PROMPT TOOLKIT · ANDROID</p>
+    <h1>把脑子里那句话，<br><span class="thin">变成 Anima 认得的</span>提示词。</h1>
+    <p class="hub-tagline">本地提示词工作台。不用 API Key，不用开 Python，离线就能用。</p>
+    <div class="hub-status">
+      <span class="dot-on">离线可用</span>
+      <span>221 部作品 · 1140 个角色词条</span>
+      <span>v1.0.0</span>
+    </div>
+  </header>
+
+  <div class="hub-label"><span class="prompt">❯</span>选择一个工具</div>
+  <nav class="cmd-list" aria-label="工具">
+    <button class="cmd-item" type="button" onclick="openTool('handbook')">
+      <span class="cmd-num">01</span>
+      <span class="cmd-main">
+        <span class="cmd-title">提示词目录 <span class="en">prompt directory</span><span class="cmd-arrow">→</span></span>
+        <span class="cmd-desc">像点菜一样：选角色 → 人数 → 外貌 → 画风 → 镜头 → 动作 → 服装 → 场景。主目录挑正面词，负面词目录单独挑，选完一键复制。</span>
+        <span class="cmd-meta">
+          <span class="tag accent">分步向导</span>
+          <span class="tag">常见动漫角色</span>
+          <span class="tag">负面目录</span>
+        </span>
+      </span>
+    </button>
+
+    <button class="cmd-item" type="button" onclick="openTool('translator')">
+      <span class="cmd-num">02</span>
+      <span class="cmd-main">
+        <span class="cmd-title">自然语言翻译机 <span class="en">translator</span><span class="cmd-arrow">→</span></span>
+        <span class="cmd-desc">写一句中文描述，自动拆成 Anima 标签和英文句子，正面、负面提示词一起配好。断网用离线词典，联网可润色整句。</span>
+        <span class="cmd-meta">
+          <span class="tag accent">一句话出词</span>
+          <span class="tag">离线词典 2869 条</span>
+          <span class="tag">历史记录</span>
+        </span>
+      </span>
+    </button>
+
+    <button class="cmd-item" type="button" onclick="openTool('files')">
+      <span class="cmd-num">03</span>
+      <span class="cmd-main">
+        <span class="cmd-title">工具包文件 <span class="en">workflows &amp; docs</span><span class="cmd-arrow">→</span></span>
+        <span class="cmd-desc">原项目的 ComfyUI 文生图 / 参考图重绘工作流、实测参数笔记和源码，全部内置。可以预览、复制、分享。</span>
+        <span class="cmd-meta">
+          <span class="tag accent">2 个 ComfyUI 工作流</span>
+          <span class="tag">说明文档</span>
+          <span class="tag">完整原始文件</span>
+        </span>
+      </span>
+    </button>
+  </nav>
+
+  <footer class="hub-foot">
+    <div class="line"><span>✻ Anima Prompt Toolkit v1.0.0</span><span>MIT License</span></div>
+    <div class="line"><span>上游项目：xiaolanxiaobai945/anime-prompt-toolkit</span></div>
+    <div class="line"><span>所有词库和文件都在手机本地；只有翻译机选择联网润色时，才会把待翻译的描述发给 Google / MyMemory 公共接口。</span></div>
+  </footer>
+</main>
+<script>
+  function openTool(name) {
+    if (window.AnimaHost && typeof window.AnimaHost.openTool === 'function') {
+      window.AnimaHost.openTool(name);
+    } else {
+      // 方便在电脑浏览器里调试
+      location.href = name + '.html';
+    }
+  }
+</script>
+</body>
+</html>

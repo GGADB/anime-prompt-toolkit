@@ -1,0 +1,25 @@
+# Gradle / Android build output
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+
+# Generated test artifacts (re-run tests to recreate)
+tests/shots/
+tests/__pycache__/
+__pycache__/
+*.pyc
+
+# Build log
+build.log
+
+app/src/main/assets/upstream/
+app/src/main/assets/app/data/
+tests/fixtures/
+*.apk
+*.jks
+*.keystore

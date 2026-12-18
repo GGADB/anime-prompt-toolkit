@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>自然语言翻译机 · Anima Prompt Toolkit</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  body.translator { min-height: 100vh; }
+  .tr-wrap { max-width: 1080px; margin: 0 auto; padding: 16px 14px 40px; }
+  .tr-head { padding: 4px 2px 16px; }
+  .tr-head h1 { margin: 0; font-size: clamp(19px, 5vw, 24px); line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; }
+  .tr-head h1 .star { margin-right: 6px; }
+  .tr-head h1 .sub { font-size: 12px; font-weight: 400; color: var(--dim); margin-left: 8px; letter-spacing: 0; }
+  .tr-sub { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.8; }
+  .status-row { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 9px; font-size: 11.5px; color: var(--dim); }
+  .status-row .ok { color: var(--green); }
+  .status-row .ok::before { content: "● "; font-size: 9px; vertical-align: 1px; }
+
+  .tr-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (min-width: 980px) {
+    .tr-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+    .history-card { position: sticky; top: 14px; max-height: calc(100vh - 28px); display: flex; flex-direction: column; }
+    .history-card .hist-list { overflow-y: auto; }
+  }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .card + .card { margin-top: 14px; }
+  .card-label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .card-label .right { margin-left: auto; font-weight: 400; font-size: 11.5px; color: var(--dim); }
+
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ex-chip {
+    border: 1px solid var(--border-soft); border-radius: 6px; background: transparent;
+    color: var(--muted); font-size: 11.5px; line-height: 1.5; padding: 5px 9px; text-align: left;
+  }
+  .ex-chip:hover, .ex-chip:active { border-color: var(--border); color: var(--text); background: var(--panel-2); }
+
+  textarea {
+    display: block; width: 100%; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg-deep); color: var(--text); padding: 10px 12px;
+    font-family: var(--font-mono); font-size: 13.5px; line-height: 1.8; outline: none;
+  }
+  textarea::placeholder { color: var(--dim); }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1); }
+  #zhInput { resize: vertical; min-height: 108px; }
+  textarea.mono { font-size: 12.5px; line-height: 1.75; }
+  textarea.neg-box { border-color: rgba(217, 181, 106, 0.3); }
+
+  .controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .ctrl-group { min-width: 0; }
+  .ctrl-group label { display: block; font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+  select {
+    width: 100%; min-height: 38px; padding: 6px 9px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    font-size: 12px; outline: none; text-overflow: ellipsis;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .action-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .chk-wrap { display: inline-flex; align-items: flex-start; gap: 7px; font-size: 12px; line-height: 1.65; color: var(--muted); cursor: pointer; flex: 1; min-width: 180px; }
+  .chk-wrap input { width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+  #translateBtn { min-width: 116px; min-height: 40px; font-size: 13px; }
+
+  .warn-box { display: none; border: 1px solid rgba(217, 181, 106, 0.35); background: rgba(217, 181, 106, 0.07); color: var(--yellow); border-radius: 6px; padding: 9px 11px; font-size: 12px; line-height: 1.75; margin-bottom: 12px; }
+  .warn-box.show { display: block; }
+
+  .out-block { margin-bottom: 14px; }
+  .out-block:last-child { margin-bottom: 0; }
+  .out-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .out-title { font-size: 12.5px; font-weight: 700; color: var(--accent); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .out-block.neg .out-title { color: var(--yellow); }
+  .meta-badge { font-size: 10.5px; font-weight: 400; color: var(--green); border: 1px solid rgba(147, 174, 130, 0.3); background: var(--green-bg); border-radius: 4px; padding: 1px 6px; line-height: 1.6; }
+  .out-area { min-height: 118px; resize: vertical; }
+  .out-area.neg-box { min-height: 84px; }
+
+  details.breakdown { border: 1px solid var(--border-soft); border-radius: 6px; background: var(--bg-deep); padding: 0; }
+  details.breakdown summary { list-style: none; cursor: pointer; padding: 9px 11px; font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+  details.breakdown summary::-webkit-details-marker { display: none; }
+  details.breakdown summary::before { content: "▸"; color: var(--accent); margin-right: 6px; }
+  details.breakdown[open] summary::before { content: "▾"; }
+  details.breakdown summary .sum-label { flex: 1; }
+  details.breakdown summary .sum-count { color: var(--dim); font-size: 11px; }
+  .bd-body { padding: 0 11px 11px; }
+  .tag-pills { display: flex; flex-direction: column; gap: 4px; }
+  .t-row { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 11.5px; line-height: 1.65; padding: 4px 0; border-top: 1px dashed var(--border-soft); }
+  .t-row .zh { color: var(--text-soft); }
+  .t-row .arrow { color: var(--accent); }
+  .t-row .en { color: var(--dim); overflow-wrap: anywhere; }
+  .prose-preview { margin-top: 8px; padding: 8px 9px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border-soft); font-size: 11.5px; line-height: 1.75; color: var(--text-soft); overflow-wrap: anywhere; }
+  .bd-note { font-size: 11.5px; line-height: 1.75; color: var(--muted); margin-top: 8px; }
+  .bd-note.warn { color: var(--yellow); }
+  .bd-label { font-size: 11px; color: var(--dim); margin: 8px 0 4px; }
+
+  /* History */
+  .history-card .card-label { margin-bottom: 8px; }
+  .hist-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .hist-tools input { flex: 1; min-width: 120px; min-height: 34px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-deep); color: var(--text); font-size: 12px; padding: 5px 9px; outline: none; }
+  .hist-tools input:focus { border-color: var(--accent); }
+  .hist-tools input::placeholder { color: var(--dim); }
+  .mini { min-height: 34px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .mini.on { border-color: var(--yellow); color: var(--yellow); }
+  .hist-list { display: flex; flex-direction: column; }
+  .hist-item { border-top: 1px solid var(--border-soft); padding: 10px 0 11px; }
+  .hist-item.starred { border-left: 2px solid var(--yellow); padding-left: 9px; }
+  .hist-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: var(--dim); margin-bottom: 4px; }
+  .hist-zh { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.65; margin-bottom: 4px; overflow-wrap: anywhere; }
+  .hist-en { font-size: 11px; color: var(--muted); line-height: 1.65; background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: 5px; padding: 5px 7px; margin-bottom: 7px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hist-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .hist-actions .mini { min-height: 30px; padding: 3px 8px; font-size: 11px; }
+  .hist-actions .copy-pos { color: var(--accent); border-color: rgba(217, 119, 87, 0.35); }
+  .hist-actions .copy-neg { color: var(--yellow); border-color: rgba(217, 181, 106, 0.3); }
+  .empty-state { padding: 20px 8px; text-align: center; color: var(--dim); font-size: 12px; line-height: 1.9; }
+  .empty-state .prompt { margin-right: 4px; }
+  .hist-foot-note { font-size: 11px; color: var(--dim); line-height: 1.8; margin-top: 8px; }
+
+  @media (max-width: 380px) {
+    .tr-wrap { padding-left: 11px; padding-right: 11px; }
+    .card { padding: 12px; }
+    .controls-grid { gap: 8px; }
+    select { font-size: 11.5px; padding-left: 7px; padding-right: 4px; }
+    .tr-head h1 .sub { display: none; }
+  }
+  @media (min-width: 720px) {
+    .tr-wrap { padding-top: 22px; }
+    .controls-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body class="translator">
+<div class="tr-wrap">
+  <header class="tr-head">
+    <h1><span class="star">✻</span>自然语言翻译机<span class="sub">/ 中文 → 提示词</span></h1>
+    <p class="tr-sub">写一句中文画面描述，自动拆成 Anima 标签和英文句子，并配好正面、负面提示词。不用开服务，不用 API Key。</p>
+    <div class="status-row">
+      <span class="ok">离线可用</span>
+      <span id="dictStat">词库加载中…</span>
+      <span>联网润色可选</span>
+    </div>
+  </header>
+
+  <div class="tr-layout">
+    <div class="tr-main">
+      <section class="card">
+        <div class="card-label"><span class="prompt">❯</span>描述你想要的画面</div>
+        <div class="examples" id="examples"></div>
+        <textarea id="zhInput" rows="4" spellcheck="false" placeholder="像平时说话一样描述就行。例如：&#10;流萤穿着白色连衣裙站在星空下的草原上，温柔微笑看向镜头，官方原画风，不要路人"></textarea>
+
+        <div class="controls-grid">
+          <div class="ctrl-group">
+            <label for="modeSelect">输出模式</label>
+            <select id="modeSelect">
+              <option value="official_sfw">官方原画风（推荐）</option>
+              <option value="anime_sfw">精致二次元 · SFW</option>
+              <option value="nsfw_adult">成人向 · 18+ 限成年</option>
+              <option value="nsfw_yuri">百合成人向 · 18+ 限成年</option>
+              <option value="raw_only">纯翻译 · 不加起手词</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="engineSelect">翻译引擎</label>
+            <select id="engineSelect">
+              <option value="auto">智能双引擎（自动）</option>
+              <option value="google">仅 Google + 词库</option>
+              <option value="mymemory">仅 MyMemory + 词库</option>
+              <option value="offline" selected>纯离线词典（断网可用）</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="bustSelect">胸围 / 体型控制</label>
+            <select id="bustSelect">
+              <option value="auto">自动判断</option>
+              <option value="anti_huge">压巨乳（加负面词）</option>
+              <option value="ab_cup">锁定 A~B 杯 + 压巨乳</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="crowdSelect">背景路人</label>
+            <select id="crowdSelect">
+              <option value="auto">按描述自动识别</option>
+              <option value="no_crowd">只要主角，不要路人</option>
+              <option value="allow_crowd">允许背景热闹路人</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <label class="chk-wrap"><input type="checkbox" id="includeProseChk" checked><span>保留英文句子（发挥 Anima 混合词 + 句的优势）</span></label>
+          <button id="translateBtn" class="btn primary" type="button">立即翻译</button>
+          <button type="button" id="cancelNet" class="btn hidden">取消联网</button>
+          <div class="bd-note" id="netStatus"></div>
+          <div id="permission" class="hidden" role="alert">
+            联网润色会把处理后的描述发给所选服务。自动模式先请求 Google，失败后再请求 MyMemory。是否同意并记住这个选择？
+            <button class="btn" type="button" id="acceptNet">同意联网</button>
+            <button class="btn" type="button" id="denyNet">保持离线</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="resultCard">
+        <div class="card-label"><span class="prompt">❯</span>翻译结果<span class="right" id="resultTime"></span></div>
+        <div id="warnBox" class="warn-box"></div>
+
+        <div class="out-block pos">
+          <div class="out-head">
+            <div class="out-title">正面提示词 Positive <span class="meta-badge" id="engineBadge"></span></div>
+            <button class="btn primary sm" type="button" data-copy="posOut" data-label="已复制正面提示词">复制正面</button>
+          </div>
+          <div id="offlineNote" class="bd-note warn hidden"></div>
+          <textarea id="posOut" class="out-area mono" rows="5" spellcheck="false" placeholder="翻译结果会显示在这里，可以手动微调后再复制。"></textarea>
+        </div>
+
+        <div class="out-block neg">
+          <div class="out-head">
+            <div class="out-title">负面提示词 Negative</div>
+            <button class="btn sm" type="button" data-copy="negOut" data-label="已复制负面提示词">复制负面</button>
+          </div>
+          <textarea id="negOut" class="out-area mono neg-box" rows="3" spellcheck="false" placeholder="自动匹配的防翻车负面词会显示在这里。"></textarea>
+        </div>
+
+        <details class="breakdown" id="breakdownBox">
+          <summary><span class="sum-label">拆解明细：命中的二次元专词 / 英文句子</span><span class="sum-count" id="breakdownSummary"></span></summary>
+          <div class="bd-body">
+            <div class="bd-label">命中的专词（中文 → 英文标签）</div>
+            <div class="tag-pills" id="matchedPills"></div>
+            <div id="proseBlock" class="hidden">
+              <div class="bd-label">联网润色后的英文句子</div>
+              <div class="prose-preview" id="prosePreview"></div>
+            </div>
+
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card history-card">
+        <div class="card-label"><span class="prompt">❯</span>翻译历史<span class="right" id="histCount"></span></div>
+        <div class="hist-tools">
+          <input id="histSearch" type="text" placeholder="搜历史（中文 / 英文）…" autocomplete="off">
+          <button class="mini" id="starFilterBtn" type="button">仅看收藏</button>
+          <button class="mini" id="clearHistBtn" type="button">清空未收藏</button>
+        </div>
+        <div class="hist-list" id="histList"></div>
+        <div class="hist-foot-note">历史只存在这台手机上，不上传。最多保留最近 200 条。</div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="data/anima_dict.js"></script>
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var Engine = window.AnimaEngine;
+  var EXAMPLES = [
+    '流萤穿着白色连衣裙站在星空下的草原上，温柔微笑看向镜头，官方原画风，不要路人',
+    '芙莉莲和菲伦穿着传统浴衣并排站在夕阳下的樱花神社台阶上，微风吹起她们的长发，笑着回头看向镜头，官方原画风，不要路人',
+    '初音未来站在赛博朋克雨夜的霓虹街头，回眸微笑看向镜头，电影级逆光，官方原画风',
+    '猫娘女仆在温馨的午后咖啡厅里端着咖啡，阳光透过玻璃窗照进来，赛璐璐上色，干净线稿，官方原画风'
+  ];
+  var EXAMPLE_LABELS = ['流萤 · 星空草原', '芙莉莲 & 菲伦 · 樱花神社', '初音未来 · 赛博雨夜', '猫娘女仆 · 午后咖啡厅'];
+
+  var historyItems = [];
+  var starOnly = false;
+  var toastTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  function copyText(text, label) {
+    if (!text) { showToast('内容为空，先翻译一句吧'); return; }
+    var okLabel = label || '已复制到剪贴板';
+    var bridge = window.AnimaNative;
+    if (bridge && typeof bridge.copyText === 'function') {
+      try {
+        var ok = bridge.copyText(text);
+        showToast(ok === false ? '复制失败，请长按文本框手动复制' : okLabel);
+        return;
+      } catch (e) { /* fallback */ }
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? okLabel : '复制失败，请长按文本框手动复制');
+      } catch (e) {
+        showToast('复制失败，请长按文本框手动复制');
+      }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { showToast(okLabel); }, fallback);
+    } else fallback();
+  }
+
+  function copyBox(id, label) {
+    copyText(($(id).value || '').trim(), label);
+  }
+
+  function renderExamples() {
+    $('examples').innerHTML = EXAMPLES.map(function (ex, i) {
+      return '<button class="ex-chip" type="button" data-example="' + i + '" title="' + escapeHtml(ex) + '">' + escapeHtml(EXAMPLE_LABELS[i] || ex) + '</button>';
+    }).join('');
+  }
+
+  function loadStats() {
+    try {
+      var s = Engine.getStats();
+      $('dictStat').textContent = '词库 ' + s.dict_count + ' 条';
+    } catch (e) {
+      $('dictStat').textContent = '词库未加载';
+    }
+  }
+
+  function loadHistory() {
+    try {
+      var d = Engine.getHistory();
+      historyItems = d.items || [];
+    } catch (e) { historyItems = []; }
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var q = ($('histSearch').value || '').trim().toLowerCase();
+    var list = historyItems.filter(function (it) {
+      if (starOnly && !it.starred) return false;
+      if (!q) return true;
+      return ((it.zh || '') + ' ' + (it.positive || '') + ' ' + (it.mode || '') + ' ' + (it.engine_used || '')).toLowerCase().indexOf(q) !== -1;
+    });
+    $('histCount').textContent = historyItems.length ? ('共 ' + historyItems.length + ' 条' + (q ? ' · 筛出 ' + list.length + ' 条' : '')) : '';
+    if (!list.length) {
+      $('histList').innerHTML = '<div class="empty-state"><span class="prompt">❯</span>' + (historyItems.length ? '没有匹配的历史记录。' : '还没有翻译记录。上面写一句中文试试。') + '</div>';
+      return;
+    }
+    $('histList').innerHTML = list.map(function (it) {
+      var id = escapeHtml(it.id || '');
+      return '<div class="hist-item' + (it.starred ? ' starred' : '') + '">' +
+        '<div class="hist-top"><span>' + escapeHtml(it.time || '') + ' · ' + escapeHtml(it.engine_used || '') + '</span><span>' + (it.elapsed_ms ? escapeHtml(it.elapsed_ms) + 'ms' : '') + '</span></div>' +
+        '<div class="hist-zh">' + escapeHtml(it.zh || '') + '</div>' +
+        '<div class="hist-en">' + escapeHtml(it.positive || '') + '</div>' +
+        '<div class="hist-actions">' +
+          '<button class="mini" type="button" data-hist="restore" data-id="' + id + '">回填</button>' +
+          '<button class="mini copy-pos" type="button" data-hist="copy-pos" data-id="' + id + '">复制正面</button>' +
+          '<button class="mini copy-neg" type="button" data-hist="copy-neg" data-id="' + id + '">复制负面</button>' +
+          '<button class="mini' + (it.starred ? ' on' : '') + '" type="button" data-hist="star" data-id="' + id + '">' + (it.starred ? '★ 已收藏' : '☆ 收藏') + '</button>' +
+          '<button class="mini" type="button" data-hist="delete" data-id="' + id + '">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function displayResult(res) {
+    $('resultCard').classList.remove('hidden');
+    $('posOut').value = res.positive || '';
+    $('negOut').value = res.negative || '';
+    $('resultTime').textContent = res.time || '';
+
+    var badge = $('engineBadge');
+    badge.style.display = 'inline-block';
+    badge.textContent = (res.engine_used || '') + (res.elapsed_ms !== undefined ? ' · ' + res.elapsed_ms + 'ms' : '');
+
+    var warnBox = $('warnBox');
+    if (res.warnings && res.warnings.length) {
+      warnBox.innerHTML = res.warnings.map(function (w) { return '! ' + escapeHtml(w); }).join('<br>');
+      warnBox.classList.add('show');
+    } else {
+      warnBox.classList.remove('show');
+      warnBox.innerHTML = '';
+    }
+
+    var tags = res.matched_tags || [];
+    $('breakdownSummary').textContent = tags.length ? ('命中 ' + tags.length + ' 个专词') : '未命中专词';
+    if (tags.length) {
+      $('matchedPills').innerHTML = tags.map(function (t) {
+        return '<div class="t-row"><span class="zh">' + escapeHtml(t.zh) + '</span><span class="arrow">→</span><span class="en">' + escapeHtml(t.en) + '</span></div>';
+      }).join('');
+    } else {
+      $('matchedPills').innerHTML = '<div class="bd-note">这一句里没有命中词库中的角色、画师或专词。</div>';
+    }
+
+    var proseBlock = $('proseBlock');
+    if (res.prose_en) {
+      proseBlock.classList.remove('hidden');
+      $('prosePreview').textContent = res.prose_en;
+    } else {
+      proseBlock.classList.add('hidden');
+    }
+
+    var offNote = $('offlineNote');
+    if (!res.prose_en && res.unmatched_chunks && res.unmatched_chunks.length) {
+      offNote.classList.remove('hidden');
+      offNote.textContent = '词典未覆盖，以下描述未做整句翻译：' + res.unmatched_chunks.join(' / ');
+    } else {
+      offNote.classList.add('hidden');
+      offNote.textContent = '';
+    }
+    $('breakdownBox').open = false;
+  }
+
+  var selector = $('engineSelect');
+  var approved = 'offline';
+  function selectMode(value) {
+    approved = value;
+    selector.value = value;
+    $('permission').classList.add('hidden');
+    $('netStatus').textContent = value === 'offline' ? '离线词典 · 仅匹配已收录的词条' :
+      '允许联网：' + (value === 'auto' ? 'Google → MyMemory' : value) + '，可切回纯离线关闭';
+    try { localStorage.setItem('translator_mode_v2', value); } catch(e) {}
+  }
+  try {
+    var remembered = localStorage.getItem('translator_mode_v2');
+    if (['auto','google','mymemory'].indexOf(remembered) >= 0) approved = remembered;
+  } catch(e) {}
+  selectMode(approved);
+  function requestConsent() {
+    if (selector.value === 'offline') selectMode('offline');
+    else $('permission').classList.toggle('hidden', selector.value === approved);
+  }
+  selector.onchange = requestConsent;
+  $('acceptNet').onclick = function () { selectMode(selector.value); };
+  $('denyNet').onclick = function () { selectMode('offline'); };
+  $('cancelNet').onclick = function () { Engine.cancel(); };
+
+  async function doTranslate() {
+    var text = ($('zhInput').value || '').trim();
+    if (!text) { showToast('先写一句中文画面描述吧'); $('zhInput').focus(); return; }
+    var btn = $('translateBtn');
+    if (btn.disabled) return;
+    if (selector.value !== approved) requestConsent();
+    if (selector.value !== approved) { showToast('请先确认联网选择'); return; }
+    selector.disabled = true;
+    $('cancelNet').classList.toggle('hidden', approved === 'offline' || !$('includeProseChk').checked);
+    btn.disabled = true;
+    btn.textContent = '正在翻译…';
+
+    var payload = {
+      text: text,
+      mode: $('modeSelect').value,
+      engine: $('engineSelect').value,
+      bust_ctrl: $('bustSelect').value,
+      crowd_ctrl: $('crowdSelect').value,
+      include_prose: $('includeProseChk').checked
+    };
+
+    try {
+      var d = await Engine.runTranslation(payload);
+      if (!d || !d.ok) { showToast((d && d.error) || '翻译失败，请再试一次'); return; }
+      displayResult(d.result);
+      loadHistory();
+      showToast('翻译完成');
+    } catch (e) {
+      showToast(e.message === '已取消' ? '已取消联网' : '翻译失败：' + e.message);
+    } finally {
+      selector.disabled = false;
+      $('cancelNet').classList.add('hidden');
+      btn.disabled = false;
+      btn.textContent = '立即翻译';
+    }
+  }
+
+  function findHist(id) {
+    for (var i = 0; i < historyItems.length; i++) if (historyItems[i].id === id) return historyItems[i];
+    return null;
+  }
+
+  // --- events ---
+  $('examples').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-example]');
+    if (!btn) return;
+    var idx = parseInt(btn.getAttribute('data-example'), 10) || 0;
+    $('zhInput').value = EXAMPLES[idx] || '';
+    $('zhInput').focus();
+  });
+
+  $('translateBtn').addEventListener('click', doTranslate);
+  $('zhInput').addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doTranslate(); }
+  });
+
+  $('resultCard').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    copyBox(btn.getAttribute('data-copy'), btn.getAttribute('data-label'));
+  });
+
+  $('histSearch').addEventListener('input', renderHistory);
+  $('starFilterBtn').addEventListener('click', function () {
+    starOnly = !starOnly;
+    $('starFilterBtn').classList.toggle('on', starOnly);
+    $('starFilterBtn').textContent = starOnly ? '★ 仅看收藏' : '仅看收藏';
+    renderHistory();
+  });
+  $('clearHistBtn').addEventListener('click', function () {
+    var d = Engine.clearHistory(true);
+      if (!d.ok) { showToast(d.error); return; }
+    historyItems = d.items || [];
+    renderHistory();
+    showToast('已清空未收藏的记录');
+  });
+
+  $('histList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-hist]');
+    if (!btn) return;
+    var action = btn.getAttribute('data-hist');
+    var id = btn.getAttribute('data-id');
+    var it = findHist(id);
+    if (action === 'copy-pos') {
+      copyText(it ? (it.positive || '') : '', '已复制历史正面提示词');
+    } else if (action === 'copy-neg') {
+      copyText(it ? (it.negative || '') : '', '已复制历史负面提示词');
+    } else if (action === 'restore') {
+      if (!it) return;
+      $('zhInput').value = it.zh || '';
+      if (it.mode) $('modeSelect').value = it.mode;
+      displayResult(it);
+      window.scrollTo(0, 0);
+      showToast('已回填历史记录');
+    } else if (action === 'star') {
+      var d1 = Engine.toggleStar(id);
+      if (!d1.ok) { showToast(d1.error); return; }
+      historyItems = d1.items || [];
+      renderHistory();
+    } else if (action === 'delete') {
+      var d2 = Engine.deleteHistory(id);
+      if (!d2.ok) { showToast(d2.error); return; }
+      historyItems = d2.items || [];
+      renderHistory();
+      showToast('已删除这条记录');
+    }
+  });
+
+  // --- boot ---
+  renderExamples();
+  loadStats();
+  loadHistory();
+})();
+</script>
+</body>
+</html>
