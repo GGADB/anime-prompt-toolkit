@@ -220,6 +220,11 @@
     <button class="search-clear hidden" id="searchClear" type="button" aria-label="清空搜索">×</button>
   </div>
 
+  <div id="mixBar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0">
+    <button type="button" class="btn primary sm" id="mix">随机组合</button>
+    <button type="button" class="btn sm hidden" id="undoMix">撤销</button>
+    <span id="mixInfo" style="font-size:12px;flex:1;min-width:110px">保留手选词，随机补齐</span>
+  </div>
   <nav class="steps" id="stepsBar" aria-label="选择步骤"></nav>
 
   <div class="hint-row" id="hintRow">

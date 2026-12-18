@@ -79,6 +79,21 @@ try {
   await page.screenshot(path.join(shots, 'handbook-02-output.png'));
   console.log('PASS output panel shows positive/negative prompts');
 
+  await $eval("document.getElementById('mix').click()");
+  const firstMix = await $eval("document.getElementById('posOut').value");
+  assert.match(firstMix, /firefly/);
+  assert.match(firstMix, /safe/);
+  assert.ok(firstMix.length > info.pos.length + 50);
+  await $eval("document.getElementById('mix').click()");
+  assert.notEqual(await $eval("document.getElementById('posOut').value"), firstMix);
+  assert.equal(await $eval("document.getElementById('negOut').value"), info.neg);
+  await $eval("document.getElementById('undoMix').click()");
+  assert.equal(await $eval("document.getElementById('posOut').value"), firstMix);
+  console.log('PASS random mix, manual character, negatives and undo');
+  await page.goto(url);
+  await clickText('#stepPanel .row', '流萤');
+  await $eval("document.getElementById('cmdbar').click()");
+
   // 4. Copy via native bridge stub (simulates Android WebView bridge)
   await $eval(`window.__copied = ''; window.AnimaNative = { copyText: (t) => { window.__copied = t; return true; } };`);
   await $eval(`document.querySelector('[data-action="copy-pos"]').click()`);

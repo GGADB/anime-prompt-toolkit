@@ -874,7 +874,81 @@
     renderListStep(cur);
   }
 
+  var rolled = new Set();
+  var previousMix = null;
+  // Limit each slot to compatible, non-adult directory entries.
+  var pools = {
+    quality: ['masterpiece','best quality','highres','very aesthetic'],
+    rating: ['safe'],
+    style: ['official art','anime screencap','cel shading','watercolor (medium)','painterly','pastel colors'],
+    camera: ['full body','upper body','cowboy shot','from above','wide shot'],
+    pose: ['standing','sitting','stretching','arms behind head','hand in own hair'],
+    expression: ['gentle smile','looking at viewer','looking away','smirk','expressionless'],
+    clothing: ['kimono','yukata','oversized shirt','miko','gothic lolita'],
+    bg_places: ['greenhouse','enchanted forest','spaceship interior','ancient ruins','cafe interior','simple background','train interior']
+  };
+
+  function rollPrompt() {
+    var before = buildOutputs();
+    if (before.anyAdult || before.posEntries.some(function(e) { return e.nsfw; })) {
+      showToast('请先移除成人词条再随机组合');
+      return;
+    }
+    var next = new Map(posSel);
+    rolled.forEach(function(id) { next.delete(id); });
+    var fixed = Array.from(next.values());
+    var added = new Set();
+    function pick(entries) {
+      var options = entries.filter(function(e) { return e && !e.nsfw && e.enClean; });
+      var fresh = options.filter(function(e) { return !rolled.has(e.id); });
+      if (fresh.length) options = fresh;
+      if (!options.length) return;
+      var e = options[Math.floor(Math.random() * options.length)];
+      next.set(e.id,e);
+      added.add(e.id);
+    }
+    if (state.charMode === 'ip' && !fixed.some(function(e) {
+      return ['character','subject','appearance'].indexOf(e.role) >= 0 || e.kind === 'oc';
+    })) pick(HOT_ENTRIES);
+    Object.keys(pools).forEach(function(slot) {
+      var id = 'cg_' + slot;
+      var role = slot === 'bg_places' ? 'scene' : slot;
+      if (!GROUPS[id] || fixed.some(function(e) { return e.groupId === id || e.role === role; })) return;
+      pick(GROUPS[id].itemIds.map(function(key) { return CATALOG.get(key); }).filter(function(e) {
+        return pools[slot].indexOf(e.enClean.split(',')[0]) >= 0;
+      }));
+    });
+    if (!added.size) { showToast('可随机的分类都已手选'); return; }
+    previousMix = { selection: posSel, ids: rolled };
+    posSel = next;
+    rolled = added;
+    clearSearchAndGo('done');
+  }
+
+  function mixAction(undo) {
+    var pos = $('posOut'), neg = $('negOut');
+    var out = buildOutputs();
+    if (pos && pos.value !== out.pos) {
+      showToast('正面词已手改，请先复制或恢复原文');
+      return;
+    }
+    var negative = neg && neg.value;
+    if (undo && previousMix) {
+      posSel = previousMix.selection;
+      rolled = previousMix.ids;
+      previousMix = null;
+      clearSearchAndGo('done');
+    } else if (!undo) rollPrompt();
+    if (neg && $('negOut')) $('negOut').value = negative;
+  }
+  $('mix').onclick = function() { mixAction(false); };
+  $('undoMix').onclick = function() { mixAction(true); };
+
   function render() {
+    $('mixBar').classList.toggle('hidden',state.mode !== 'pos');
+    $('mix').textContent = rolled.size ? '换一组' : '随机组合';
+    $('undoMix').classList.toggle('hidden', !previousMix);
+    $('mixInfo').textContent = rolled.size ? '随机 ' + rolled.size + ' 项 · 保留手选词' : '保留手选词，随机补齐';
     if (!state.nsfwOn && state.posStep === 'nsfw') state.posStep = 'style';
     renderHeader();
     renderSteps();
@@ -886,6 +960,7 @@
   // ---------------------------------------------------------------- interactions
   function applyPreset(key) {
     if (!PRESET_ENTRIES[key]) return;
+    previousMix = null;
     presetEntryIds.forEach(function (id) { posSel.delete(id); });
     presetEntryIds = [];
     if (activePresetKey === key) {
@@ -908,6 +983,8 @@
     if (e.role === 'negative') {
       if (negSel.has(id)) negSel.delete(id); else negSel.set(id, e);
     } else {
+      previousMix = null;
+      rolled.delete(id);
       if (posSel.has(id)) {
         posSel.delete(id);
       } else {
@@ -931,6 +1008,8 @@
       var negText = negEl ? negEl.value.trim() : buildOutputs().neg;
       copyText(negText, '已复制负面提示词');
     } else if (action === 'clear-all') {
+      previousMix = null;
+      rolled.clear();
       posSel.clear();
       negSel.clear();
       presetEntryIds = [];
